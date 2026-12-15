@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upload - cuồng phim</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="admin-container">
+    <h1>📤 Upload tệp</h1>
+
+    <section class="admin-section">
+        <h2>Chọn tệp để upload</h2>
+        <form id="upload-form">
+            <div class="form-row">
+                <label>Chọn tệp (ảnh / video / tệp)</label>
+                <input type="file" id="upload-file" required />
+            </div>
+            <button type="submit" class="btn-primary">Upload</button>
+        </form>
+        <div id="upload-result" style="margin-top:16px"></div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Danh sách tệp đã upload</h2>
+        <div id="file-list">Đang tải...</div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById("upload-form");
+    const fileInput = document.getElementById("upload-file");
+    const resultEl = document.getElementById("upload-result");
+    const fileListEl = document.getElementById("file-list");
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        resultEl.textContent = "Đang upload...";
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const res = await fetch("/api/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Upload thất bại");
+
+            resultEl.innerHTML = `
+                <p>✅ Upload thành công!</p>
+                <p><strong>URL:</strong> <a href="${data.url}" target="_blank">${data.url}</a></p>
+                <p><strong>Key:</strong> ${data.key}</p>
+            `;
+            form.reset();
+            loadFiles();
+        } catch (err) {
+            resultEl.textContent = "Lỗi: " + err.message;
+        }
+    });
+
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / 1024 / 1024).toFixed(1) + " MB";
+    }
+
+    async function loadFiles() {
+        fileListEl.textContent = "Đang tải...";
+        try {
+            const res = await fetch("/api/files");
+            const data = await res.json();
+            const files = data.files || [];
+            fileListEl.innerHTML = "";
+
+            if (!files.length) {
+                fileListEl.textContent = "Chưa có tệp nào.";
+                return;
+            }
+
+            files.forEach(f => {
+                const row = document.createElement("div");
+                row.className = "admin-movie-row";
+
+                const info = document.createElement("span");
+                info.textContent = `${f.key} — ${formatSize(f.size)}`;
+
+                const actions = document.createElement("div");
+                actions.className = "admin-actions";
+
+                const copyBtn = document.createElement("button");
+                copyBtn.textContent = "📋 Copy URL";
+                copyBtn.className = "btn-secondary";
+                copyBtn.onclick = () => {
+                    navigator.clipboard.writeText(f.url);
+                    alert("Đã copy URL");
+                };
+
+                const delBtn = document.createElement("button");
+                delBtn.textContent = "🗑️ Xóa";
+                delBtn.className = "btn-danger";
+                delBtn.onclick = async () => {
+                    if (!confirm(`Xóa tệp "${f.key}"?`)) return;
+                    try {
+                        const res = await fetch("/api/files/" + encodeURIComponent(f.key), { method: "DELETE" });
+                        const result = await res.json();
+                        if (!res.ok) throw new Error(result.error);
+                        loadFiles();
+                    } catch (err) {
+                        alert("Lỗi: " + err.message);
+                    }
+                };
+
+                actions.appendChild(copyBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(info);
+                row.appendChild(actions);
+                fileListEl.appendChild(row);
+            });
+        } catch (err) {
+            fileListEl.textContent = "Lỗi tải danh sách: " + err.message;
+        }
+    }
+
+    loadFiles();
+})();
+</script>
+</body>
+</html>

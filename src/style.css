@@ -1,0 +1,11 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f5; }
+.admin-container { max-width: 900px; margin: 0 auto; padding: 20px; }
+.admin-section { margin-bottom: 24px; background: #fff; padding: 16px; border-radius: 8px; }
+.form-row { margin-bottom: 12px; display: flex; flex-direction: column; }
+.form-row label { font-weight: 600; margin-bottom: 4px; }
+.form-row input, .form-row textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+.btn-primary { background: #007bff; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; }
+.btn-secondary { background: #6c757d; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 6px; }
+.btn-danger { background: #dc3545; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 6px; }
+.admin-movie-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; }
+.admin-actions { display: flex; gap: 4px; }

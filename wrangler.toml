@@ -1,0 +1,12 @@
+name = "cuongphim-upload"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "UPLOADS"
+bucket_name = "cuongphim-uploads"
+
+[assets]
+directory = "./src"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
