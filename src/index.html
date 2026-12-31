@@ -71,11 +71,15 @@
         return (bytes / 1024 / 1024).toFixed(1) + " MB";
     }
 
+    const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|bmp)$/i;
+
     async function loadFiles() {
         fileListEl.textContent = "Đang tải...";
         try {
             const res = await fetch("/api/files");
             const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Lỗi không xác định");
+
             const files = data.files || [];
             fileListEl.innerHTML = "";
 
@@ -88,8 +92,19 @@
                 const row = document.createElement("div");
                 row.className = "admin-movie-row";
 
-                const info = document.createElement("span");
-                info.textContent = `${f.key} — ${formatSize(f.size)}`;
+                if (IMAGE_EXT.test(f.key)) {
+                    const img = document.createElement("img");
+                    img.src = f.url;
+                    img.alt = "";
+                    img.loading = "lazy";
+                    img.className = "thumb";
+                    row.appendChild(img);
+                } else {
+                    const placeholder = document.createElement("div");
+                    placeholder.className = "thumb thumb-empty";
+                    placeholder.textContent = f.key.split(".").pop().toUpperCase();
+                    row.appendChild(placeholder);
+                }
 
                 const actions = document.createElement("div");
                 actions.className = "admin-actions";
@@ -106,7 +121,7 @@
                 delBtn.textContent = "🗑️ Xóa";
                 delBtn.className = "btn-danger";
                 delBtn.onclick = async () => {
-                    if (!confirm(`Xóa tệp "${f.key}"?`)) return;
+                    if (!confirm("Xóa tệp này?")) return;
                     try {
                         const res = await fetch("/api/files/" + encodeURIComponent(f.key), { method: "DELETE" });
                         const result = await res.json();
@@ -119,7 +134,6 @@
 
                 actions.appendChild(copyBtn);
                 actions.appendChild(delBtn);
-                row.appendChild(info);
                 row.appendChild(actions);
                 fileListEl.appendChild(row);
             });
