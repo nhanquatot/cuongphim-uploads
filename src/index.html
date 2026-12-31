@@ -55,7 +55,7 @@
 
             resultEl.innerHTML = `
                 <p>✅ Upload thành công!</p>
-                <p><strong>URL:</strong> <a href="${data.url}" target="_blank">${data.url}</a></p>
+                <p><strong>URL:</strong> <a href="${data.url}" target="_blank" rel="noopener noreferrer">${data.url}</a></p>
                 <p><strong>Key:</strong> ${data.key}</p>
             `;
             form.reset();
@@ -99,7 +99,7 @@
                     img.loading = "lazy";
                     img.className = "thumb";
                     img.title = "Bấm để xem ảnh gốc";
-                    img.onclick = () => openLightbox(f.url);
+                    img.onclick = () => window.open(f.url, "_blank", "noopener,noreferrer");
                     row.appendChild(img);
                 } else {
                     const placeholder = document.createElement("div");
@@ -145,22 +145,6 @@
     }
 
     loadFiles();
-        function openLightbox(url) {
-        const overlay = document.createElement("div");
-        overlay.className = "lightbox";
-
-        const big = document.createElement("img");
-        big.src = url;
-        big.alt = "";
-
-        overlay.appendChild(big);
-        overlay.onclick = () => overlay.remove();
-        document.body.appendChild(overlay);
-    }
-
-    document.addEventListener("keydown", e => {
-        if (e.key === "Escape") document.querySelector(".lightbox")?.remove();
-    });
 })();
 </script>
 </body>
