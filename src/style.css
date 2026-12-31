@@ -7,7 +7,7 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f5; }
 .btn-primary { background: #007bff; color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; }
 .btn-secondary { background: #6c757d; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 6px; }
 .btn-danger { background: #dc3545; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 6px; }
-.admin-movie-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; }
+.admin-movie-row { display: flex; align-items: center; gap: 12px; padding: 8px; border-bottom: 1px solid #eee; }
 .admin-actions { display: flex; gap: 4px; }
 .thumb-empty {
   display: flex;
@@ -17,3 +17,5 @@ body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5f5; }
   font-weight: 600;
   color: #666;
 }
+.admin-movie-row .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #f3f3f3; flex-shrink: 0; }
+.admin-movie-row .admin-actions { margin-left: auto; }
